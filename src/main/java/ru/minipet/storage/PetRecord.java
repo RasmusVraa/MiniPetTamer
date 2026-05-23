@@ -17,10 +17,11 @@ public final class PetRecord {
     private final double y;
     private final double z;
     private final UUID entityUuid;
+    private final boolean babyLocked;
 
     public PetRecord(long rowId, UUID ownerUuid, String petSlotId, EntityType entityType,
                      String customName, boolean sitting, String worldName,
-                     double x, double y, double z, UUID entityUuid) {
+                     double x, double y, double z, UUID entityUuid, boolean babyLocked) {
         this.rowId = rowId;
         this.ownerUuid = ownerUuid;
         this.petSlotId = petSlotId;
@@ -32,6 +33,7 @@ public final class PetRecord {
         this.y = y;
         this.z = z;
         this.entityUuid = entityUuid;
+        this.babyLocked = babyLocked;
     }
 
     public long rowId() {
@@ -76,5 +78,9 @@ public final class PetRecord {
 
     public UUID entityUuid() {
         return entityUuid;
+    }
+
+    public boolean babyLocked() {
+        return babyLocked;
     }
 }

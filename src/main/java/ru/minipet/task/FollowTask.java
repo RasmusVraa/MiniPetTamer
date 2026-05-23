@@ -36,6 +36,9 @@ public final class FollowTask extends org.bukkit.scheduler.BukkitRunnable {
             if (plugin.getConfig().getBoolean("pet-immunity.refill-air", true)) {
                 PetProtectionListener.refillAir(pet);
             }
+            if (pets.isBabyLocked(pet) && pet instanceof org.bukkit.entity.Ageable ageable && ageable.isAdult()) {
+                pets.applyBabyLock(pet);
+            }
 
             if (pets.isSitting(pet)) {
                 pets.applySittingState(pet, true);

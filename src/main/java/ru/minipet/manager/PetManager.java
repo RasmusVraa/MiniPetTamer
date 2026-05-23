@@ -6,6 +6,7 @@ import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Cat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -38,6 +39,7 @@ public final class PetManager {
     private final NamespacedKey pluginPetKey;
     private final NamespacedKey customNameKey;
     private final NamespacedKey petIdKey;
+    private final NamespacedKey babyLockedKey;
     private final Set<UUID> petEntityIds = new HashSet<>();
 
     public PetManager(MiniPetTamerPlugin plugin, PetDatabase database) {
@@ -48,6 +50,7 @@ public final class PetManager {
         this.pluginPetKey = new NamespacedKey(plugin, "pet");
         this.customNameKey = new NamespacedKey(plugin, "custom_name");
         this.petIdKey = new NamespacedKey(plugin, "pet_id");
+        this.babyLockedKey = new NamespacedKey(plugin, "baby_locked");
     }
 
     public PetDatabase getDatabase() {
@@ -139,12 +142,37 @@ public final class PetManager {
 
     public void tame(LivingEntity entity, Player owner) {
         String petSlotId = generatePetId(owner, entity.getType());
-        applyTame(entity, owner, petSlotId, null, false);
+        boolean lockBaby = shouldLockBabySize(entity);
+        applyTame(entity, owner, petSlotId, null, false, lockBaby);
         saveNewPetRecord(entity, owner.getUniqueId(), petSlotId);
     }
 
+    public boolean shouldLockBabySize(LivingEntity entity) {
+        if (!plugin.getConfig().getBoolean("lock-baby-size", true)) {
+            return false;
+        }
+        if (!(entity instanceof Ageable ageable)) {
+            return false;
+        }
+        return !ageable.isAdult();
+    }
+
+    public boolean isBabyLocked(LivingEntity entity) {
+        Byte value = entity.getPersistentDataContainer().get(babyLockedKey, PersistentDataType.BYTE);
+        return value != null && value == 1;
+    }
+
+    public void applyBabyLock(LivingEntity entity) {
+        if (!(entity instanceof Ageable ageable)) {
+            return;
+        }
+        ageable.setBaby();
+        ageable.setAgeLock(true);
+        entity.getPersistentDataContainer().set(babyLockedKey, PersistentDataType.BYTE, (byte) 1);
+    }
+
     private void applyTame(LivingEntity entity, Player owner, String petSlotId,
-                           String customName, boolean sitting) {
+                           String customName, boolean sitting, boolean babyLocked) {
         PersistentDataContainer pdc = entity.getPersistentDataContainer();
         pdc.set(pluginPetKey, PersistentDataType.BYTE, (byte) 1);
         pdc.set(ownerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
@@ -162,6 +190,9 @@ public final class PetManager {
 
         entity.setRemoveWhenFarAway(false);
         applySittingState(entity, sitting);
+        if (babyLocked) {
+            applyBabyLock(entity);
+        }
         updateNametag(entity);
 
         if (entity instanceof Tameable tameable) {
@@ -185,7 +216,8 @@ public final class PetManager {
                 loc.getX(),
                 loc.getY(),
                 loc.getZ(),
-                entity.getUniqueId()
+                entity.getUniqueId(),
+                isBabyLocked(entity)
         );
         database.insert(record);
     }
@@ -226,9 +258,13 @@ public final class PetManager {
         pdc.remove(sittingKey);
         pdc.remove(customNameKey);
         pdc.remove(petIdKey);
+        pdc.remove(babyLockedKey);
         living.setCustomNameVisible(false);
         living.customName(null);
 
+        if (living instanceof Ageable ageable) {
+            ageable.setAgeLock(false);
+        }
         if (living instanceof Tameable tameable) {
             tameable.setTamed(false);
             tameable.setOwner(null);
@@ -307,6 +343,7 @@ public final class PetManager {
         database.updateSitting(ownerId, petSlotId, isSitting(entity));
         String custom = getPetCustomName(entity);
         database.updateCustomName(ownerId, petSlotId, custom);
+        database.updateBabyLocked(ownerId, petSlotId, isBabyLocked(entity));
     }
 
     public void migrateWorldPetsToDatabase() {
@@ -340,6 +377,9 @@ public final class PetManager {
                 LivingEntity existing = findEntity(record.entityUuid());
                 if (existing != null) {
                     petEntityIds.add(existing.getUniqueId());
+                    if (record.babyLocked()) {
+                        applyBabyLock(existing);
+                    }
                     continue;
                 }
             }
@@ -375,7 +415,7 @@ public final class PetManager {
             return;
         }
 
-        applyTame(living, owner, record.petSlotId(), record.customName(), record.sitting());
+        applyTame(living, owner, record.petSlotId(), record.customName(), record.sitting(), record.babyLocked());
         database.updateEntityUuid(owner.getUniqueId(), record.petSlotId(), living.getUniqueId());
         database.updateLocation(owner.getUniqueId(), record.petSlotId(),
                 spawnLoc.getWorld().getName(), spawnLoc.getX(), spawnLoc.getY(), spawnLoc.getZ());

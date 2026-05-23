@@ -13,6 +13,9 @@ follow-interval-ticks: 10
 # Только детёныши (baby) можно приручить
 babies-only: false
 
+# Если приручили детёныша — он навсегда останется маленьким
+lock-baby-size: true
+
 # Приручённые питомцы не атакуют друг друга
 friendly-pets: true
 

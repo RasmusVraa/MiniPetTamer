@@ -49,6 +49,7 @@ public final class PetDatabase {
                             UNIQUE(owner_uuid, pet_slot_id)
                         )
                         """);
+                ensureColumn("baby_locked", "INTEGER NOT NULL DEFAULT 0");
             }
         } catch (SQLException e) {
             plugin.getLogger().log(Level.SEVERE, "Не удалось открыть базу данных питомцев", e);
@@ -70,8 +71,8 @@ public final class PetDatabase {
     public void insert(PetRecord record) {
         runUpdate("""
                 INSERT OR REPLACE INTO pets (owner_uuid, pet_slot_id, entity_type, custom_name, sitting,
-                                  world_name, x, y, z, entity_uuid)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                  world_name, x, y, z, entity_uuid, baby_locked)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 record.ownerUuid().toString(),
                 record.petSlotId(),
@@ -82,7 +83,8 @@ public final class PetDatabase {
                 record.x(),
                 record.y(),
                 record.z(),
-                record.entityUuid() != null ? record.entityUuid().toString() : null);
+                record.entityUuid() != null ? record.entityUuid().toString() : null,
+                record.babyLocked() ? 1 : 0);
     }
 
     public void delete(UUID ownerUuid, String petSlotId) {
@@ -156,6 +158,11 @@ public final class PetDatabase {
                 ownerUuid.toString(), petSlotId);
     }
 
+    public void updateBabyLocked(UUID ownerUuid, String petSlotId, boolean babyLocked) {
+        runUpdate("UPDATE pets SET baby_locked = ? WHERE owner_uuid = ? AND pet_slot_id = ?",
+                babyLocked ? 1 : 0, ownerUuid.toString(), petSlotId);
+    }
+
     public void clearEntityUuid(UUID entityUuid) {
         if (entityUuid == null) {
             return;
@@ -197,10 +204,28 @@ public final class PetDatabase {
         }
     }
 
+    private void ensureColumn(String column, String definition) throws SQLException {
+        boolean exists = false;
+        try (ResultSet columns = connection.getMetaData().getColumns(null, null, "pets", column)) {
+            exists = columns.next();
+        }
+        if (!exists) {
+            try (Statement statement = connection.createStatement()) {
+                statement.executeUpdate("ALTER TABLE pets ADD COLUMN " + column + " " + definition);
+            }
+        }
+    }
+
     private static PetRecord mapRow(ResultSet rs) throws SQLException {
         String entityUuidRaw = rs.getString("entity_uuid");
         UUID entityUuid = entityUuidRaw != null ? UUID.fromString(entityUuidRaw) : null;
         String customName = rs.getString("custom_name");
+        boolean babyLocked = false;
+        try {
+            babyLocked = rs.getInt("baby_locked") == 1;
+        } catch (SQLException ignored) {
+            // старая база без колонки
+        }
         return new PetRecord(
                 rs.getLong("id"),
                 UUID.fromString(rs.getString("owner_uuid")),
@@ -212,7 +237,8 @@ public final class PetDatabase {
                 rs.getDouble("x"),
                 rs.getDouble("y"),
                 rs.getDouble("z"),
-                entityUuid
+                entityUuid,
+                babyLocked
         );
     }
 }
