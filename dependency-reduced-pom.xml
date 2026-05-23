@@ -4,7 +4,7 @@
   <groupId>ru.minipet</groupId>
   <artifactId>MiniPetTamer</artifactId>
   <name>MiniPetTamer</name>
-  <version>1.0.5</version>
+  <version>1.0.6</version>
   <description>Plugin to tame small animals and foxes</description>
   <build>
     <resources>
