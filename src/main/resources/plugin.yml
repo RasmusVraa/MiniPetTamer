@@ -1,0 +1,32 @@
+name: MiniPetTamer
+version: ${project.version}
+main: ru.minipet.MiniPetTamerPlugin
+api-version: '1.20'
+author: MiniPetTamer
+description: Приручение лис и маленьких животных
+
+commands:
+  minipet:
+    description: Управление питомцами
+    usage: /minipet <sit|call|release|list|name|reload>
+    aliases: [mpet, pet]
+
+permissions:
+  minipet.tame:
+    description: Приручать животных
+    default: true
+  minipet.command:
+    description: Команды /minipet
+    default: true
+  minipet.bypass-limit:
+    description: Без лимита питомцев
+    default: op
+  minipet.reload:
+    description: Перезагрузка конфига (/minipet reload)
+    default: op
+  minipet.name:
+    description: Задать имя питомцу (/minipet name)
+    default: true
+  minipet.name.color:
+    description: Цветовые коды в имени питомца (&a, &c...)
+    default: op

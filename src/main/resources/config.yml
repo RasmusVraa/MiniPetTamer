@@ -1,0 +1,105 @@
+# Максимум питомцев на игрока (minipet.bypass-limit — без лимита)
+max-pets-per-player: 5
+
+# Телепортировать питомца, если дальше (блоков)
+teleport-distance: 32
+
+# Дистанция следования за хозяином
+follow-distance: 10
+
+# Частота обновления ИИ (в тиках, 20 = 1 сек)
+follow-interval-ticks: 10
+
+# Только детёныши (baby) можно приручить
+babies-only: false
+
+# Приручённые питомцы не атакуют друг друга
+friendly-pets: true
+
+# Защита питомцев под водой
+pet-immunity:
+  drowning: true
+  refill-air: true
+
+# Локальная база SQLite (plugins/MiniPetTamer/pets.db)
+database:
+  save-interval-ticks: 1200
+
+# Текст над головой приручённого моба
+# Без своего имени: format-no-name (например "Игрок Лисичка")
+# С именем от /minipet name: format-with-name (только имя питомца)
+# %id% — FOX1, RABBIT2... (для команд)
+pet-nametag:
+  enabled: true
+  format-no-name: "&7%owner% &f%mob%"
+  format-with-name: "&f%pet_name%"
+
+# Свои названия для %mob% (ключ = тип моба из EntityType)
+mob-names:
+  FOX: "Лисичка"
+  RABBIT: "Кролик"
+  CHICKEN: "Курочка"
+  BEE: "Пчёлка"
+  CAT: "Кошка"
+  PARROT: "Попугай"
+  TURTLE: "Черепаха"
+  WOLF: "Волк"
+  OCELOT: "Оцелот"
+
+# Имя питомца через /minipet name
+pet-custom-name:
+  max-length: 24
+
+# Сообщения
+messages:
+  prefix: "&6[Питомцы]&r "
+  tamed: "&aВы приручили &e%mob%&a! (%count%/%max%)"
+  already-owned: "&cЭто животное уже чьё-то."
+  not-tameable: "&cЭто животное нельзя приручить."
+  wrong-item: "&cНужен предмет: &e%item%"
+  limit-reached: "&cЛимит питомцев (%max%)."
+  no-permission: "&cНет прав."
+  released: "&eПитомец отпущен."
+  sitting: "&7Питомец сел."
+  standing: "&7Питомец встал."
+  called: "&aПитомцы подозваны (%count%)."
+  list-header: "&6Ваши питомцы (&e%count%&6):"
+  list-entry: "&7- &e%id% &7| &f%label% &7(%world%, %x%, %y%, %z%)"
+  list-empty: "&7У вас нет питомцев."
+  reloaded: "&aКонфиг плагина перезагружен."
+  name-usage: "&7Использование: &e/minipet name [FOX1] <имя>&7 или &e/minipet name FOX1 clear"
+  pet-not-found: "&cПитомец не найден: &e%selector%&7. Смотрите &e/minipet list"
+  called-one: "&aПитомец &e%id% &aподозван."
+  called-one-here: "&7Питомец &e%id% &7уже рядом."
+  sitting-one: "&7Питомец &e%id% &7сел."
+  standing-one: "&7Питомец &e%id% &7встал."
+  released-one: "&eПитомец &f%id% &eотпущен."
+  pet-died: "&cВаш питомец &e%name% &7(%id%) &cпогиб!"
+  name-set: "&aПитомцу (&f%mob%&a) дано имя: &e%name%"
+  name-cleared: "&eИмя питомца (&f%mob%&e) сброшено."
+  name-current: "&7Имя питомца &f%mob%&7: &e%name%"
+  name-no-target: "&cПосмотрите на своего питомца (до 6 блоков)."
+  name-too-long: "&cИмя слишком длинное (макс. %max% символов)."
+  name-empty: "&cИмя не может быть пустым."
+
+# Типы сущностей и предмет для приручения (ПКМ)
+# Список: https://hub.spigotmc.org/javadocs/spigot/org/bukkit/entity/EntityType.html
+tameable:
+  FOX:
+    item: SWEET_BERRIES
+  RABBIT:
+    item: CARROT
+  CHICKEN:
+    item: WHEAT_SEEDS
+  BEE:
+    item: POPPY
+  CAT:
+    item: COD
+  PARROT:
+    item: MELON_SEEDS
+  TURTLE:
+    item: SEAGRASS
+  WOLF:
+    item: BONE
+  OCELOT:
+    item: SALMON
